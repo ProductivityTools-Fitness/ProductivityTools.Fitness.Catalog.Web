@@ -17,6 +17,7 @@ export class AuthService {
 
   readonly currentUser = signal<User | null>(null);
   readonly isLoading = signal<boolean>(true);
+  readonly tokenRefreshTime = signal<Date | null>(null);
 
   readonly isLoggedIn = computed(() => !!this.currentUser());
   readonly userEmail = computed(() => this.currentUser()?.email ?? null);
@@ -61,6 +62,14 @@ export class AuthService {
     }
     const user = this.currentUser() || this.auth.currentUser;
     if (!user) return null;
-    return user.getIdToken(forceRefresh);
+    const token = await user.getIdToken(forceRefresh);
+    if (forceRefresh || !this.tokenRefreshTime()) {
+      this.tokenRefreshTime.set(new Date());
+    }
+    return token;
+  }
+
+  async refreshToken(): Promise<string | null> {
+    return this.getIdToken(true);
   }
 }

@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { environment } from '../../environments/environment';
+import { BackendConfigService } from '../core/backend-config.service';
 import {
   CatalogExercise,
   SaveCatalogExerciseRequest,
@@ -20,7 +20,21 @@ export interface CatalogSearchFilters {
 })
 export class CatalogService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = `${environment.apiUrl}/exercises`;
+  private readonly backendConfig = inject(BackendConfigService);
+
+  private get apiUrl(): string {
+    return this.backendConfig.apiUrl();
+  }
+
+  private get baseUrl(): string {
+    return `${this.apiUrl}/exercises`;
+  }
+
+  getServerName(): Observable<string> {
+    return this.http.get(`${this.apiUrl}/debug/serverName`, {
+      responseType: 'text',
+    });
+  }
 
   searchExercises(filters: CatalogSearchFilters = {}): Observable<CatalogExercise[]> {
     let params = new HttpParams().set('limit', filters.limit ?? 50);
